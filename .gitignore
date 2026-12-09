@@ -1,0 +1,26 @@
+# Python / Flask
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.env
+
+# SQLite database — recreated by seed.py, never committed
+*.db
+*.sqlite3
+
+# Uploaded incident attachments
+uploads/*
+
+# Jenkins test log (archived as a build artifact instead)
+test.log
+
+# Vendored wheelhouse for offline Docker builds (built by
+# `python3 -m pip wheel -w vendor -r requirements.txt`);
+# never committed — see the Dockerfile.
+vendor/
+
+# Smoke-test output (curl -o smoke.html / build-and-smoke.sh)
+# — build artifact, never committed.
+smoke-*.html
+smoke.html

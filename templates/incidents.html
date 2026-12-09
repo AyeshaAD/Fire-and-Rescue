@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "macros.html" import pager, status_badge, sev_badge with context %}
+{% block title %}Incidents{% endblock %}
+{% block page_title %}Incidents{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <label class="grow">Search
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="Location, caller or description…">
+  </label>
+  <label>Status
+    <select name="status">
+      <option value="">All</option>
+      {% for s in ['reported','dispatched','on_scene','contained','completed'] %}
+      <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s|replace('_',' ')|title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Type
+    <select name="type">
+      <option value="">All</option>
+      {% for t in ['Fire','Rescue','Accident','Hazmat','Medical','Other'] %}
+      <option value="{{ t }}" {% if filters.type == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Severity
+    <select name="severity">
+      <option value="">All</option>
+      {% for s in ['Low','Medium','High','Critical'] %}
+      <option value="{{ s }}" {% if filters.severity == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Station
+    <select name="station">
+      <option value="">All</option>
+      {% for st in stations %}
+      <option value="{{ st.id }}" {% if filters.station|string == st.id|string %}selected{% endif %}>{{ st.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="btn btn-secondary" type="submit">Filter</button>
+  <a class="btn btn-secondary" href="{{ url_for('incidents') }}">Clear</a>
+  {% if user.role in ('dispatcher','station_chief','admin','super_admin') %}
+  <a class="btn" href="{{ url_for('incident_new') }}">+ New incident</a>
+  {% endif %}
+</form>
+
+<div class="card">
+  {% if incidents %}
+  <div class="table-wrap"><table>
+    <thead><tr>
+      <th><a href="{{ sort_url('reported_at') }}">Reported {% if filters.sort == 'reported_at' %}{{ '↓' if filters.dir == 'desc' else '↑' }}{% endif %}</a></th>
+      <th><a href="{{ sort_url('type') }}">Type</a></th>
+      <th>Location</th>
+      <th><a href="{{ sort_url('severity') }}">Severity</a></th>
+      <th><a href="{{ sort_url('status') }}">Status</a></th>
+      <th>Station / Truck</th>
+      <th></th>
+    </tr></thead>
+    <tbody>
+    {% for inc in incidents %}
+      <tr>
+        <td>{{ inc.reported_at }}<div class="sub">#{{ inc.id }} · {{ inc.caller_name }}</div></td>
+        <td>{{ inc.incident_type }}</td>
+        <td>{{ inc.location }}</td>
+        <td>{{ sev_badge(inc.severity) }}</td>
+        <td>{{ status_badge(inc.status) }}</td>
+        <td>{{ inc.station_name or '—' }}<div class="sub">{{ inc.call_sign or '' }}</div></td>
+        <td><a class="btn btn-secondary btn-small" href="{{ url_for('incident_detail', incident_id=inc.id) }}">Open</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {{ pager(pagination) }}
+  {% else %}
+  <p class="empty"><span class="big">🚨</span>No incidents match these filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

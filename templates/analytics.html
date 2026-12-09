@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block page_title %}Response-Time Analytics{% endblock %}
+{% block content %}
+<div class="grid grid-4" style="margin-bottom:20px">
+  <div class="stat"><div class="label">Avg. response</div><div class="value red">{{ overall.avg_min or '—' }}{% if overall.avg_min %} <span style="font-size:1rem">min</span>{% endif %}</div><div class="sub">call → on scene</div></div>
+  <div class="stat"><div class="label">Avg. dispatch</div><div class="value">{{ overall.dispatch_min or '—' }}{% if overall.dispatch_min %} <span style="font-size:1rem">min</span>{% endif %}</div><div class="sub">call → dispatched</div></div>
+  <div class="stat"><div class="label">Best / worst</div><div class="value" style="font-size:1.4rem">{{ overall.best or '—' }} / {{ overall.worst or '—' }} min</div><div class="sub">fastest / slowest arrival</div></div>
+  <div class="stat"><div class="label">Within {{ target }}-min target</div><div class="value amber">{{ on_target }} / {{ with_arrival }}</div><div class="sub">{% if with_arrival %}{{ ((on_target / with_arrival) * 100)|round(0) }}%{% else %}—{% endif %} of arrivals on target</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card"><h2>Incidents by type</h2>{{ chart_type }}</div>
+  <div class="card"><h2>Incidents by status</h2>{{ chart_status }}</div>
+  <div class="card"><h2>Incidents by severity</h2>{{ chart_severity }}</div>
+  <div class="card"><h2>Avg. response time by severity (minutes)</h2>{{ chart_response }}</div>
+  <div class="card"><h2>Incidents by station</h2>{{ chart_station }}</div>
+  <div class="card"><h2>Incidents by month</h2>{{ chart_month }}</div>
+</div>
+
+<div class="card">
+  <h2>Average response time by station</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Station</th><th>Incidents</th><th>Avg. response (min)</th></tr></thead>
+    <tbody>
+    {% for r in by_station %}
+      <tr><td>{{ r.name }}</td><td>{{ r.n }}</td><td>{{ r.avg_min or '—' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="muted small">All figures are computed live from the incidents table — dispatch time is call → dispatched, response time is call → on scene. Target: {{ target }} minutes (change it in Settings).</p>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "macros.html" import pager with context %}
+{% block title %}Drills &amp; Training{% endblock %}
+{% block page_title %}Drills &amp; Training{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <label>Type
+    <select name="type">
+      <option value="">All</option>
+      {% for t in ['Fire Drill','Rescue Drill','Hazmat Drill','First Aid','Ladder Training','Pump Training','Evacuation Drill','Other'] %}
+      <option value="{{ t }}" {% if filters.type == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Station
+    <select name="station">
+      <option value="">All</option>
+      {% for st in stations %}
+      <option value="{{ st.id }}" {% if filters.station|string == st.id|string %}selected{% endif %}>{{ st.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Outcome
+    <select name="outcome">
+      <option value="">All</option>
+      {% for o in ['Pass','Needs Improvement','Fail'] %}
+      <option value="{{ o }}" {% if filters.outcome == o %}selected{% endif %}>{{ o }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>When
+    <select name="when">
+      <option value="">All</option>
+      <option value="upcoming" {% if filters.when == 'upcoming' %}selected{% endif %}>Upcoming</option>
+      <option value="past" {% if filters.when == 'past' %}selected{% endif %}>Past</option>
+    </select>
+  </label>
+  <button class="btn btn-secondary" type="submit">Filter</button>
+  <a class="btn btn-secondary" href="{{ url_for('drills') }}">Clear</a>
+  {% if user.role in ('admin','super_admin','station_chief') %}
+  <a class="btn" href="{{ url_for('drill_new') }}">+ Schedule drill</a>
+  {% endif %}
+</form>
+
+<div class="card">
+  {% if drills %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Type</th><th>Station</th><th>Participants</th><th>Outcome</th><th>Notes</th><th></th></tr></thead>
+    <tbody>
+    {% for d in drills %}
+      <tr>
+        <td>{{ d.drill_date }}</td>
+        <td><strong>{{ d.drill_type }}</strong></td>
+        <td>{{ d.station_name }}</td>
+        <td>{{ d.participants }}</td>
+        <td>{% if d.outcome %}<span class="badge {{ d.outcome|lower|replace(' ', '-') }}">{{ d.outcome }}</span>{% else %}<span class="badge grey">Scheduled</span>{% endif %}</td>
+        <td>{{ d.notes or '—' }}</td>
+        <td>
+          {% if user.role in ('admin','super_admin','station_chief') %}
+          <div class="row-actions">
+            <a class="btn btn-secondary btn-small" href="{{ url_for('drill_edit', drill_id=d.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('drill_delete', drill_id=d.id) }}" class="inline-form" data-confirm="Delete the {{ d.drill_type }} on {{ d.drill_date }}?">
+              {{ csrf_field() }}
+              <button type="submit" class="btn btn-danger btn-small">Delete</button>
+            </form>
+          </div>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {{ pager(pagination) }}
+  {% else %}
+  <p class="empty"><span class="big">🎯</span>No drills match these filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit truck' if truck else 'Add truck' }}{% endblock %}
+{% block page_title %}{{ 'Edit ' ~ truck.call_sign if truck else 'Add a truck' }}{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="post" class="form">
+    {{ csrf_field() }}
+    <div class="form-row">
+      <label>Call sign
+        <input type="text" name="call_sign" required maxlength="40" value="{{ truck.call_sign if truck else '' }}" placeholder="e.g. Engine 1">
+      </label>
+      <label>Vehicle type
+        <select name="vehicle_type" required>
+          {% for t in ['Engine','Ladder','Rescue','Tanker','Ambulance','Command'] %}
+          <option value="{{ t }}" {% if truck and truck.vehicle_type == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Station
+        <select name="station_id" required>
+          {% for st in stations %}
+          <option value="{{ st.id }}" {% if truck and truck.station_id == st.id %}selected{% endif %}>{{ st.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Status
+        <select name="status" required>
+          {% for s in ['available','on_call','maintenance','out_of_service'] %}
+          <option value="{{ s }}" {% if truck and truck.status == s %}selected{% endif %}>{{ s|replace('_',' ')|title }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Last service
+        <input type="date" name="last_service" value="{{ truck.last_service if truck and truck.last_service else '' }}">
+      </label>
+      <label>Next service due
+        <input type="date" name="next_service_due" value="{{ truck.next_service_due if truck and truck.next_service_due else '' }}">
+      </label>
+    </div>
+    <label>Mileage (km)
+      <input type="number" name="mileage_km" min="0" value="{{ truck.mileage_km if truck else 0 }}">
+    </label>
+    <label>Notes
+      <textarea name="notes" rows="3" maxlength="500">{{ truck.notes if truck else '' }}</textarea>
+    </label>
+    <button type="submit" class="btn">{{ 'Save changes' if truck else 'Add truck' }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('trucks') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

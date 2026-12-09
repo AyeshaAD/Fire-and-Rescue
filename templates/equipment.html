@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "macros.html" import pager with context %}
+{% block title %}Equipment{% endblock %}
+{% block page_title %}Equipment &amp; Inventory{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <label class="grow">Search
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="Item name…">
+  </label>
+  <label>Category
+    <select name="category">
+      <option value="">All</option>
+      {% for c in ['Hose','Breathing Apparatus','Ladder','Rescue Tool','Protective Gear','Medical','Communications','Other'] %}
+      <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Condition
+    <select name="condition">
+      <option value="">All</option>
+      {% for c in ['New','Good','Fair','Needs Repair','Out of Service'] %}
+      <option value="{{ c }}" {% if filters.condition == c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Station
+    <select name="station">
+      <option value="">All</option>
+      {% for st in stations %}
+      <option value="{{ st.id }}" {% if filters.station|string == st.id|string %}selected{% endif %}>{{ st.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="btn btn-secondary" type="submit">Filter</button>
+  <a class="btn btn-secondary" href="{{ url_for('equipment') }}">Clear</a>
+  {% if user.role in ('admin','super_admin','station_chief') %}
+  <a class="btn" href="{{ url_for('equipment_new') }}">+ Add item</a>
+  {% endif %}
+</form>
+
+<div class="card">
+  {% if items %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Item</th><th>Category</th><th>Qty</th><th>Condition</th><th>Station</th><th>Location</th><th></th></tr></thead>
+    <tbody>
+    {% for it in items %}
+      <tr>
+        <td><strong>{{ it.name }}</strong></td>
+        <td>{{ it.category }}</td>
+        <td>{{ it.quantity }}</td>
+        <td><span class="badge {{ it.condition|lower|replace(' ', '-') }}">{{ it.condition }}</span></td>
+        <td>{{ it.station_name }}</td>
+        <td>{{ it.location_note or '—' }}</td>
+        <td>
+          {% if user.role in ('admin','super_admin','station_chief') %}
+          <div class="row-actions">
+            <a class="btn btn-secondary btn-small" href="{{ url_for('equipment_edit', item_id=it.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('equipment_delete', item_id=it.id) }}" class="inline-form" data-confirm="Delete {{ it.name }} from inventory?">
+              {{ csrf_field() }}
+              <button type="submit" class="btn btn-danger btn-small">Delete</button>
+            </form>
+          </div>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {{ pager(pagination) }}
+  {% else %}
+  <p class="empty"><span class="big">🧰</span>No equipment matches these filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

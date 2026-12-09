@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ truck.call_sign }}{% endblock %}
+{% block page_title %}{{ truck.call_sign }} — {{ truck.vehicle_type }}{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <dl class="kv">
+      <dt>Status</dt><dd><span class="badge {{ truck.status }}">{{ truck.status|replace('_',' ')|title }}</span></dd>
+      <dt>Station</dt><dd><a href="{{ url_for('station_detail', station_id=truck.station_id) }}">{{ truck.station_name }}</a></dd>
+      <dt>Last service</dt><dd>{{ truck.last_service or '—' }}</dd>
+      <dt>Next service due</dt><dd>{{ truck.next_service_due or '—' }}</dd>
+      <dt>Mileage</dt><dd>{{ "{:,}".format(truck.mileage_km) }} km</dd>
+      <dt>Notes</dt><dd>{{ truck.notes or '—' }}</dd>
+    </dl>
+    {% if user.role in ('admin','super_admin','station_chief') %}
+    <div class="row-actions" style="margin-top:14px">
+      <a class="btn btn-secondary" href="{{ url_for('truck_edit', truck_id=truck.id) }}">Edit truck</a>
+      <form method="post" action="{{ url_for('truck_delete', truck_id=truck.id) }}" class="inline-form" data-confirm="Delete {{ truck.call_sign }}? Its maintenance history will be deleted too.">
+        {{ csrf_field() }}
+        <button type="submit" class="btn btn-danger">Delete</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Active incidents</h2></div>
+    {% if active_incidents %}
+    <ul class="feed">
+      {% for inc in active_incidents %}
+      <li><a href="{{ url_for('incident_detail', incident_id=inc.id) }}">{{ inc.incident_type }}</a> — {{ inc.location }} <span class="badge {{ inc.status }}">{{ inc.status|replace('_',' ')|title }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">Not assigned to any active incident.</p>{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>🔧 Maintenance history</h2>
+    {% if user.role in ('admin','super_admin','station_chief','inspector') %}
+    <a class="btn" href="{{ url_for('maintenance_add', truck_id=truck.id) }}">+ Add record</a>
+    {% endif %}
+  </div>
+  {% if history %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Service</th><th>Description</th><th>Cost (PKR)</th><th>Performed by</th><th>Next due</th></tr></thead>
+    <tbody>
+    {% for m in history %}
+      <tr>
+        <td>{{ m.service_date }}</td>
+        <td>{{ m.service_type }}</td>
+        <td>{{ m.description }}</td>
+        <td>{{ "{:,}".format(m.cost_pkr) }}</td>
+        <td>{{ m.performed_by or '—' }}</td>
+        <td>{{ m.next_due or '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <p class="empty">No maintenance records yet.</p>
+  {% endif %}
+</div>
+<p><a href="{{ url_for('trucks') }}">← Back to fleet</a></p>
+{% endblock %}

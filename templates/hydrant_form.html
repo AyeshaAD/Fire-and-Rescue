@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit hydrant' if hydrant else 'Add hydrant' }}{% endblock %}
+{% block page_title %}{{ 'Inspect / edit ' ~ hydrant.code if hydrant else 'Add a hydrant' }}{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="post" class="form">
+    {{ csrf_field() }}
+    <div class="form-row">
+      <label>Hydrant code
+        <input type="text" name="code" required maxlength="20" value="{{ hydrant.code if hydrant else '' }}" placeholder="e.g. HYD-104" style="text-transform:uppercase">
+      </label>
+      <label>Status
+        <select name="status" required>
+          {% for s in ['Operational','Low Pressure','Damaged','Out of Service'] %}
+          <option value="{{ s }}" {% if hydrant and hydrant.status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <label>Location
+      <input type="text" name="location" required maxlength="200" value="{{ hydrant.location if hydrant else '' }}" placeholder="Street / landmark">
+    </label>
+    <div class="form-row">
+      <label>Last inspection
+        <input type="date" name="last_inspection" value="{{ hydrant.last_inspection if hydrant and hydrant.last_inspection else '' }}">
+      </label>
+      <label>Next inspection
+        <input type="date" name="next_inspection" value="{{ hydrant.next_inspection if hydrant and hydrant.next_inspection else '' }}">
+      </label>
+    </div>
+    <label>Station
+      <select name="station_id">
+        <option value="">— None —</option>
+        {% for st in stations %}
+        <option value="{{ st.id }}" {% if hydrant and hydrant.station_id == st.id %}selected{% endif %}>{{ st.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Notes
+      <textarea name="notes" rows="3" maxlength="500">{{ hydrant.notes if hydrant else '' }}</textarea>
+    </label>
+    <button type="submit" class="btn">{{ 'Save changes' if hydrant else 'Add hydrant' }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('hydrants') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

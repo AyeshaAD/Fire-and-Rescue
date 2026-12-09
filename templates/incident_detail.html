@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "macros.html" import status_badge, sev_badge with context %}
+{% block title %}Incident #{{ incident.id }}{% endblock %}
+{% block page_title %}Incident #{{ incident.id }} — {{ incident.incident_type }}{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head">
+      <h2>{{ incident.incident_type }} · {{ sev_badge(incident.severity) }} {{ status_badge(incident.status) }}</h2>
+    </div>
+    <dl class="kv">
+      <dt>Caller</dt><dd>{{ incident.caller_name }} — <a href="tel:{{ incident.caller_phone }}">{{ incident.caller_phone }}</a></dd>
+      <dt>Location</dt><dd>{{ incident.location }}</dd>
+      <dt>Station</dt><dd>{{ incident.station_name or 'Unassigned' }}</dd>
+      <dt>Truck</dt><dd>{{ incident.call_sign or 'Unassigned' }}</dd>
+      <dt>Reported by</dt><dd>{{ incident.reporter_name or '—' }}</dd>
+      <dt>Description</dt><dd>{{ incident.description or '—' }}</dd>
+      {% if response_min is not none %}<dt>Response time</dt><dd><strong>{{ response_min }} min</strong> (call → on scene)</dd>{% endif %}
+      {% if dispatch_min is not none %}<dt>Dispatch time</dt><dd>{{ dispatch_min }} min (call → dispatched)</dd>{% endif %}
+    </dl>
+    <div class="row-actions" style="margin-top:16px">
+      {% if next_status and user.role in ('dispatcher','station_chief','admin','super_admin') %}
+      <form method="post" action="{{ url_for('incident_advance', incident_id=incident.id) }}" class="inline-form">
+        {{ csrf_field() }}
+        {% if next_status == 'dispatched' %}
+        <label class="small muted" style="margin-right:6px">Dispatch truck
+          <select name="truck_id" style="padding:7px 9px;border:1px solid var(--border);border-radius:8px;font:inherit;background:var(--surface);color:var(--text)">
+            {% for t in available_trucks %}
+            <option value="{{ t.id }}" {% if incident.truck_id == t.id %}selected{% endif %}>{{ t.call_sign }} ({{ t.vehicle_type }})</option>
+            {% endfor %}
+          </select>
+        </label>
+        {% endif %}
+        <button type="submit" class="btn">Advance to {{ next_status|replace('_',' ')|title }} →</button>
+      </form>
+      {% endif %}
+      {% if user.role in ('dispatcher','station_chief','admin','super_admin') %}
+      <a class="btn btn-secondary" href="{{ url_for('incident_edit', incident_id=incident.id) }}">Edit</a>
+      {% endif %}
+      {% if user.role in ('admin','super_admin') %}
+      <form method="post" action="{{ url_for('incident_delete', incident_id=incident.id) }}" class="inline-form" data-confirm="Delete incident #{{ incident.id }} ({{ incident.incident_type }} at {{ incident.location }})? This cannot be undone.">
+        {{ csrf_field() }}
+        <button type="submit" class="btn btn-danger">Delete</button>
+      </form>
+      {% endif %}
+      {% if user.role in ('admin','super_admin','station_chief','inspector','dispatcher') %}
+      <a class="btn btn-secondary" href="{{ url_for('incident_pdf', incident_id=incident.id) }}">⬇ PDF report</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Dispatch timeline</h2>
+    <ul class="timeline">
+      {% for name, when in timeline %}
+      <li class="{% if when %}done{% endif %}">
+        <span class="t-dot"></span>
+        <span class="t-name">{{ name }}</span>
+        <span class="t-time">{{ when or 'pending' }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>📎 Attachments</h2></div>
+  {% if attachments %}
+  <ul class="feed">
+    {% for a in attachments %}
+    <li><a href="{{ url_for('attachment_download', attachment_id=a.id) }}">{{ a.original_name }}</a>
+      <span class="muted small">· {{ (a.size_bytes / 1024)|round(1) }} KB · uploaded by {{ a.uploader or '—' }} · {{ a.created_at }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No files attached yet.</p>
+  {% endif %}
+  {% if user.role in ('dispatcher','station_chief','admin','super_admin') %}
+  <form method="post" action="{{ url_for('incident_upload', incident_id=incident.id) }}" enctype="multipart/form-data" style="margin-top:12px">
+    {{ csrf_field() }}
+    <div class="upload-box">
+      <label><strong>Attach a photo or document</strong> <span class="muted small">(PNG, JPG or PDF, max 5 MB)</span>
+        <input type="file" name="file" accept=".png,.jpg,.jpeg,.pdf" required style="display:block;margin:10px auto 0">
+      </label>
+      <button type="submit" class="btn btn-secondary" style="margin-top:10px">Upload</button>
+    </div>
+  </form>
+  {% endif %}
+</div>
+<p><a href="{{ url_for('incidents') }}">← Back to incidents</a></p>
+{% endblock %}

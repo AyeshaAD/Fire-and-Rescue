@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "macros.html" import pager with context %}
+{% block title %}Trucks &amp; Apparatus{% endblock %}
+{% block page_title %}Trucks &amp; Apparatus{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <label class="grow">Search
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="Call sign or notes…">
+  </label>
+  <label>Status
+    <select name="status">
+      <option value="">All</option>
+      {% for s in ['available','on_call','maintenance','out_of_service'] %}
+      <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s|replace('_',' ')|title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Type
+    <select name="type">
+      <option value="">All</option>
+      {% for t in ['Engine','Ladder','Rescue','Tanker','Ambulance','Command'] %}
+      <option value="{{ t }}" {% if filters.type == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Station
+    <select name="station">
+      <option value="">All</option>
+      {% for st in stations %}
+      <option value="{{ st.id }}" {% if filters.station|string == st.id|string %}selected{% endif %}>{{ st.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="btn btn-secondary" type="submit">Filter</button>
+  <a class="btn btn-secondary" href="{{ url_for('trucks') }}">Clear</a>
+  {% if user.role in ('admin','super_admin','station_chief') %}
+  <a class="btn" href="{{ url_for('truck_new') }}">+ Add truck</a>
+  {% endif %}
+</form>
+
+<div class="card">
+  {% if trucks %}
+  <div class="table-wrap"><table>
+    <thead><tr>
+      <th><a href="{{ sort_url('call_sign') }}">Call sign</a></th>
+      <th>Type</th><th>Station</th>
+      <th><a href="{{ sort_url('status') }}">Status</a></th>
+      <th><a href="{{ sort_url('next_service_due') }}">Next service</a></th>
+      <th><a href="{{ sort_url('mileage_km') }}">Mileage</a></th>
+      <th></th>
+    </tr></thead>
+    <tbody>
+    {% for t in trucks %}
+      <tr>
+        <td><strong>{{ t.call_sign }}</strong></td>
+        <td>{{ t.vehicle_type }}</td>
+        <td>{{ t.station_name }}</td>
+        <td><span class="badge {{ t.status }}">{{ t.status|replace('_',' ')|title }}</span></td>
+        <td>{{ t.next_service_due or '—' }}</td>
+        <td>{{ "{:,}".format(t.mileage_km) }} km</td>
+        <td><a class="btn btn-secondary btn-small" href="{{ url_for('truck_detail', truck_id=t.id) }}">Open</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {{ pager(pagination) }}
+  {% else %}
+  <p class="empty"><span class="big">🚒</span>No trucks match these filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

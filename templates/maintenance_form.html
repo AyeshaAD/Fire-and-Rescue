@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Add maintenance — {{ truck.call_sign }}{% endblock %}
+{% block page_title %}Maintenance — {{ truck.call_sign }}{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="post" class="form">
+    {{ csrf_field() }}
+    <div class="form-row">
+      <label>Service date
+        <input type="date" name="service_date" required value="{{ now.strftime('%Y-%m-%d') }}">
+      </label>
+      <label>Service type
+        <select name="service_type" required>
+          {% for s in ['Routine service','Repair','Inspection','Tyres','Pump test','Other'] %}
+          <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <label>Description
+      <textarea name="description" rows="3" required maxlength="500" placeholder="What was done?"></textarea>
+    </label>
+    <div class="form-row">
+      <label>Cost (PKR)
+        <input type="number" name="cost_pkr" min="0" value="0">
+      </label>
+      <label>Performed by
+        <input type="text" name="performed_by" maxlength="100" placeholder="Workshop / person">
+      </label>
+    </div>
+    <label>Next service due
+      <input type="date" name="next_due">
+      <span class="hint">If set, the truck's last-service and next-due dates are updated automatically.</span>
+    </label>
+    <button type="submit" class="btn">Save record</button>
+    <a class="btn btn-secondary" href="{{ url_for('truck_detail', truck_id=truck.id) }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

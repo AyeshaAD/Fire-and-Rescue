@@ -1,0 +1,24 @@
+{% macro pager(p) %}
+{% if p.pages > 1 %}
+<div class="pager">
+  {% if p.has_prev %}<a href="{{ page_url(p.page - 1) }}">&laquo; Previous</a>{% endif %}
+  {% for n in range(1, p.pages + 1) %}
+    {% if n == p.page %}
+      <span class="current">{{ n }}</span>
+    {% elif n == 1 or n == p.pages or (n >= p.page - 2 and n <= p.page + 2) %}
+      <a href="{{ page_url(n) }}">{{ n }}</a>
+    {% elif n == p.page - 3 or n == p.page + 3 %}
+      <span>…</span>
+    {% endif %}
+  {% endfor %}
+  {% if p.has_next %}<a href="{{ page_url(p.page + 1) }}">Next &raquo;</a>{% endif %}
+  <span class="info">{{ p.total }} record{{ 's' if p.total != 1 }} · page {{ p.page }} of {{ p.pages }}</span>
+</div>
+{% elif p.total %}
+<p class="muted small" style="text-align:center">{{ p.total }} record{{ 's' if p.total != 1 }}</p>
+{% endif %}
+{% endmacro %}
+
+{% macro sev_badge(severity) %}<span class="sev-dot sev-{{ severity }}"></span><span class="badge {{ severity|lower }}">{{ severity }}</span>{% endmacro %}
+
+{% macro status_badge(status) %}<span class="badge {{ status }}">{{ status|replace('_', ' ')|title }}</span>{% endmacro %}

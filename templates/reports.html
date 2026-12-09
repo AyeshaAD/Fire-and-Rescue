@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports &amp; Exports{% endblock %}
+{% block content %}
+<div class="grid grid-3" style="margin-bottom:20px">
+  <div class="stat"><div class="label">Incidents</div><div class="value">{{ summary.incidents }}</div><div class="sub">{{ summary.completed }} completed</div></div>
+  <div class="stat"><div class="label">Fleet / Crew</div><div class="value">{{ summary.trucks }} / {{ summary.crew }}</div><div class="sub">trucks / firefighters</div></div>
+  <div class="stat"><div class="label">Open issues</div><div class="value amber">{{ summary.hydrant_faults }}</div><div class="sub">faulty hydrants · {{ summary.drills_upcoming }} drills upcoming</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>📄 Incident register (PDF)</h2>
+    <p class="muted">Every incident on record — type, severity, status, location, date and station. Generated live from the database.</p>
+    <a class="btn" href="{{ url_for('report_incidents_pdf') }}">⬇ Download PDF</a>
+  </div>
+  <div class="card">
+    <h2>📅 Monthly report (PDF)</h2>
+    <p class="muted">This month's incidents with response times — the summary to hand to the chief at the monthly review.</p>
+    <a class="btn" href="{{ url_for('report_monthly_pdf') }}">⬇ Download PDF</a>
+  </div>
+  <div class="card">
+    <h2>🧰 Equipment inventory (PDF)</h2>
+    <p class="muted">Full inventory across all stations — item, category, quantity and condition.</p>
+    <a class="btn" href="{{ url_for('report_inventory_pdf') }}">⬇ Download PDF</a>
+  </div>
+  <div class="card">
+    <h2>🚨 Single incident report</h2>
+    <p class="muted">Open any incident and use the <strong>PDF report</strong> button on its page for a one-page incident report with the full dispatch timeline.</p>
+    <a class="btn btn-secondary" href="{{ url_for('incidents') }}">Browse incidents →</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "macros.html" import pager with context %}
+{% block title %}Personnel{% endblock %}
+{% block page_title %}Personnel &amp; Crew Rosters{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <label class="grow">Search
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="Name or email…">
+  </label>
+  <label>Role
+    <select name="role">
+      <option value="">All</option>
+      {% for r, label in role_labels.items() %}
+      <option value="{{ r }}" {% if filters.role == r %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Station
+    <select name="station">
+      <option value="">All</option>
+      {% for st in stations %}
+      <option value="{{ st.id }}" {% if filters.station|string == st.id|string %}selected{% endif %}>{{ st.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Shift
+    <select name="shift">
+      <option value="">All</option>
+      {% for s in ['A','B','C','Day'] %}
+      <option value="{{ s }}" {% if filters.shift == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Status
+    <select name="status">
+      <option value="">All</option>
+      {% for s in ['active','on_leave','inactive'] %}
+      <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s|replace('_',' ')|title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="btn btn-secondary" type="submit">Filter</button>
+  <a class="btn btn-secondary" href="{{ url_for('personnel') }}">Clear</a>
+  {% if user.role in ('admin','super_admin') %}
+  <a class="btn" href="{{ url_for('personnel_new') }}">+ Add person</a>
+  {% endif %}
+</form>
+
+<div class="card">
+  {% if people %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Role</th><th>Rank</th><th>Station</th><th>Shift</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for p in people %}
+      <tr>
+        <td><strong>{{ p.name }}</strong><div class="sub">{{ p.email }}<br>{{ p.phone or '' }}</div></td>
+        <td><span class="badge role">{{ role_labels[p.role] }}</span></td>
+        <td>{{ p.rank or '—' }}</td>
+        <td>{{ p.station_name or '—' }}</td>
+        <td>{{ p.shift or '—' }}</td>
+        <td><span class="badge {{ p.status }}">{{ p.status|replace('_',' ')|title }}</span></td>
+        <td>
+          {% if user.role in ('admin','super_admin') %}
+          <div class="row-actions">
+            <a class="btn btn-secondary btn-small" href="{{ url_for('personnel_edit', user_id=p.id) }}">Edit</a>
+            {% if p.id != user.id %}
+            <form method="post" action="{{ url_for('personnel_delete', user_id=p.id) }}" class="inline-form" data-confirm="Delete {{ p.name }} ({{ role_labels[p.role] }})? This cannot be undone.">
+              {{ csrf_field() }}
+              <button type="submit" class="btn btn-danger btn-small">Delete</button>
+            </form>
+            {% endif %}
+          </div>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {{ pager(pagination) }}
+  {% else %}
+  <p class="empty"><span class="big">👨‍🚒</span>No personnel match these filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

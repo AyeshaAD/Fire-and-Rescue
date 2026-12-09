@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "macros.html" import pager with context %}
+{% block title %}Audit Log{% endblock %}
+{% block page_title %}Audit Log{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <label class="grow">Search
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="User, action or detail…">
+  </label>
+  <label>Action group
+    <select name="action">
+      <option value="">All</option>
+      {% for a in actions %}
+      <option value="{{ a }}" {% if filters.action == a %}selected{% endif %}>{{ a|title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="btn btn-secondary" type="submit">Filter</button>
+  <a class="btn btn-secondary" href="{{ url_for('audit_log') }}">Clear</a>
+</form>
+
+<div class="card">
+  {% if entries %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>When</th><th>User</th><th>Action</th><th>Details</th><th>IP</th></tr></thead>
+    <tbody>
+    {% for e in entries %}
+      <tr>
+        <td>{{ e.created_at }}</td>
+        <td>{{ e.user_name or '—' }}</td>
+        <td><code>{{ e.action }}</code></td>
+        <td>{{ e.details or '—' }}{% if e.entity_type %} <span class="muted small">({{ e.entity_type }} #{{ e.entity_id }})</span>{% endif %}</td>
+        <td class="muted small">{{ e.ip_address or '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {{ pager(pagination) }}
+  {% else %}
+  <p class="empty"><span class="big">📋</span>No audit entries match these filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

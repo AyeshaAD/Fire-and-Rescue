@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}System Settings{% endblock %}
+{% block page_title %}System Configuration{% endblock %}
+{% block content %}
+<div class="card">
+  <p class="muted">Super Admin only. These settings control what the whole department sees — the department name on every page, the emergency number, the response-time target used in Analytics, and how many rows each table shows per page.</p>
+  <form method="post" class="form">
+    {{ csrf_field() }}
+    <label>Department name
+      <input type="text" name="department_name" required maxlength="100" value="{{ settings.department_name }}">
+    </label>
+    <label>City
+      <input type="text" name="city" required maxlength="60" value="{{ settings.city }}">
+    </label>
+    <div class="form-row">
+      <label>Emergency number
+        <input type="text" name="emergency_number" required maxlength="10" value="{{ settings.emergency_number }}">
+      </label>
+      <label>Response target (minutes)
+        <input type="number" name="response_target_minutes" required min="1" max="120" value="{{ settings.response_target_minutes }}">
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Rows per page (5–50)
+        <input type="number" name="items_per_page" required min="5" max="50" value="{{ settings.items_per_page }}">
+      </label>
+      <label>Maintenance reminder (days)
+        <input type="number" name="maintenance_reminder_days" required min="1" max="180" value="{{ settings.maintenance_reminder_days }}">
+      </label>
+    </div>
+    <button type="submit" class="btn">Save settings</button>
+  </form>
+</div>
+{% endblock %}

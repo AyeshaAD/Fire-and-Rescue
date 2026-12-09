@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "macros.html" import pager with context %}
+{% block title %}Stations{% endblock %}
+{% block page_title %}Fire Stations{% endblock %}
+{% block content %}
+{% if user.role in ('admin','super_admin') %}
+<p><a class="btn" href="{{ url_for('station_new') }}">+ Add station</a></p>
+{% endif %}
+<div class="grid grid-3">
+  {% for st in stations %}
+  <div class="card">
+    <h2><a href="{{ url_for('station_detail', station_id=st.id) }}">{{ st.name }}</a></h2>
+    <p class="muted">{{ st.address }}</p>
+    <p><strong>Coverage:</strong> {{ st.area }}</p>
+    <p><strong>Chief:</strong> {{ st.chief_name or '—' }} · <strong>Phone:</strong> {{ st.phone or '—' }}</p>
+    <p><span class="badge grey">{{ st.trucks }} truck{{ 's' if st.trucks != 1 }}</span>
+       <span class="badge {% if st.active_incidents %}dispatched{% else %}completed{% endif %}">{{ st.active_incidents }} active incident{{ 's' if st.active_incidents != 1 }}</span></p>
+    <a class="btn btn-secondary btn-small" href="{{ url_for('station_detail', station_id=st.id) }}">View station →</a>
+  </div>
+  {% else %}
+  <p class="empty">No stations yet.</p>
+  {% endfor %}
+</div>
+{{ pager(pagination) }}
+{% endblock %}

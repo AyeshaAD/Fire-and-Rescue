@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block page_title %}Global Search{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <label class="grow">Search everything
+    <input type="search" name="q" value="{{ q }}" placeholder="Incidents, stations, trucks, people, equipment, hydrants…" autofocus>
+  </label>
+  <button class="btn" type="submit">Search</button>
+</form>
+
+{% if q %}
+  {% if total == 0 %}
+  <div class="card"><p class="empty"><span class="big">🔍</span>No results for “{{ q }}”.</p></div>
+  {% else %}
+  <p class="muted">{{ total }} result{{ 's' if total != 1 }} for “{{ q }}”</p>
+
+  {% if results.incidents %}
+  <div class="card search-section"><h3>🚨 Incidents ({{ results.incidents|length }})</h3>
+    <ul class="feed">
+    {% for inc in results.incidents %}
+      <li><a href="{{ url_for('incident_detail', incident_id=inc.id) }}">{{ inc.incident_type }} — {{ inc.location }}</a><br><span class="badge {{ inc.severity|lower }}">{{ inc.severity }}</span> <span class="badge {{ inc.status }}">{{ inc.status|replace('_',' ')|title }}</span> <span class="when">{{ inc.reported_at }}</span></li>
+    {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if results.stations %}
+  <div class="card search-section"><h3>🏢 Stations ({{ results.stations|length }})</h3>
+    <ul class="feed">
+    {% for st in results.stations %}
+      <li><a href="{{ url_for('station_detail', station_id=st.id) }}">{{ st.name }}</a> — {{ st.area }}</li>
+    {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if results.trucks %}
+  <div class="card search-section"><h3>🚒 Trucks ({{ results.trucks|length }})</h3>
+    <ul class="feed">
+    {% for t in results.trucks %}
+      <li><a href="{{ url_for('truck_detail', truck_id=t.id) }}">{{ t.call_sign }}</a> — {{ t.vehicle_type }} · {{ t.station_name }} · <span class="badge {{ t.status }}">{{ t.status|replace('_',' ')|title }}</span></li>
+    {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if results.people %}
+  <div class="card search-section"><h3>👨‍🚒 People ({{ results.people|length }})</h3>
+    <ul class="feed">
+    {% for p in results.people %}
+      <li><strong>{{ p.name }}</strong> — {{ role_labels[p.role] }}{% if p.station_name %} · {{ p.station_name }}{% endif %}<br><span class="muted small">{{ p.email }}</span></li>
+    {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if results.equipment %}
+  <div class="card search-section"><h3>🧰 Equipment ({{ results.equipment|length }})</h3>
+    <ul class="feed">
+    {% for e in results.equipment %}
+      <li><strong>{{ e.name }}</strong> — {{ e.quantity }} × · {{ e.condition }} · {{ e.station_name }}</li>
+    {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if results.hydrants %}
+  <div class="card search-section"><h3>💧 Hydrants ({{ results.hydrants|length }})</h3>
+    <ul class="feed">
+    {% for h in results.hydrants %}
+      <li><strong class="mono">{{ h.code }}</strong> — {{ h.location }} · <span class="badge {{ h.status|lower|replace(' ', '-') }}">{{ h.status }}</span></li>
+    {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% endif %}
+{% else %}
+<div class="card"><p class="empty"><span class="big">🔍</span>Type a word above to search incidents, stations, trucks, people, equipment and hydrants.</p></div>
+{% endif %}
+{% endblock %}

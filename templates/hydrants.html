@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "macros.html" import pager with context %}
+{% block title %}Hydrants{% endblock %}
+{% block page_title %}Hydrants{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <label class="grow">Search
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="Code or location…">
+  </label>
+  <label>Status
+    <select name="status">
+      <option value="">All</option>
+      {% for s in ['Operational','Low Pressure','Damaged','Out of Service'] %}
+      <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Station
+    <select name="station">
+      <option value="">All</option>
+      {% for st in stations %}
+      <option value="{{ st.id }}" {% if filters.station|string == st.id|string %}selected{% endif %}>{{ st.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label style="display:flex;align-items:center;gap:6px;padding-top:22px">
+    <input type="checkbox" name="due" value="1" {% if filters.due %}checked{% endif %}> Needs attention
+  </label>
+  <button class="btn btn-secondary" type="submit">Filter</button>
+  <a class="btn btn-secondary" href="{{ url_for('hydrants') }}">Clear</a>
+  {% if user.role in ('admin','super_admin','inspector') %}
+  <a class="btn" href="{{ url_for('hydrant_new') }}">+ Add hydrant</a>
+  {% endif %}
+</form>
+
+<div class="card">
+  {% if hydrants %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Code</th><th>Location</th><th>Status</th><th>Last inspection</th><th>Next inspection</th><th>Station</th><th></th></tr></thead>
+    <tbody>
+    {% for h in hydrants %}
+      <tr>
+        <td><strong class="mono">{{ h.code }}</strong></td>
+        <td>{{ h.location }}{% if h.notes %}<div class="sub">{{ h.notes }}</div>{% endif %}</td>
+        <td><span class="badge {{ h.status|lower|replace(' ', '-') }}">{{ h.status }}</span></td>
+        <td>{{ h.last_inspection or '—' }}</td>
+        <td>{{ h.next_inspection or '—' }}</td>
+        <td>{{ h.station_name or '—' }}</td>
+        <td>
+          <div class="row-actions">
+            {% if user.role in ('admin','super_admin','inspector','station_chief') %}
+            <a class="btn btn-secondary btn-small" href="{{ url_for('hydrant_edit', hydrant_id=h.id) }}">Inspect / Edit</a>
+            {% endif %}
+            {% if user.role in ('admin','super_admin','inspector') %}
+            <form method="post" action="{{ url_for('hydrant_delete', hydrant_id=h.id) }}" class="inline-form" data-confirm="Delete hydrant {{ h.code }}?">
+              {{ csrf_field() }}
+              <button type="submit" class="btn btn-danger btn-small">Delete</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {{ pager(pagination) }}
+  {% else %}
+  <p class="empty"><span class="big">💧</span>No hydrants match these filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

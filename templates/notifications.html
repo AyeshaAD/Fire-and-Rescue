@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros.html" import pager with context %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notification Center{% endblock %}
+{% block content %}
+{% if notes %}
+<form method="post" action="{{ url_for('notifications_read_all') }}" style="margin-bottom:14px">
+  {{ csrf_field() }}
+  <button type="submit" class="btn btn-secondary btn-small">Mark all as read</button>
+</form>
+<div class="card">
+  {% for n in notes %}
+  <div class="notif {% if not n.is_read %}unread{% endif %}">
+    <strong>{{ n.title }}</strong>
+    {% if not n.is_read %}<span class="badge dispatched">New</span>{% endif %}
+    <p style="margin:4px 0">{{ n.message }}</p>
+    <span class="when">{{ n.created_at }}</span>
+    {% if n.link %}<a href="{{ n.link }}" style="margin-left:10px">Open →</a>{% endif %}
+    {% if not n.is_read %}
+    <form method="post" action="{{ url_for('notification_read', note_id=n.id) }}" class="inline-form" style="float:right">
+      {{ csrf_field() }}
+      <button type="submit" class="btn btn-secondary btn-small">Mark read</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{{ pager(pagination) }}
+{% else %}
+<div class="card"><p class="empty"><span class="big">🔔</span>No notifications yet. New incidents, status changes and service reminders will appear here.</p></div>
+{% endif %}
+{% endblock %}

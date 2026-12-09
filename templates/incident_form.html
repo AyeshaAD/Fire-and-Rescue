@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit incident' if incident else 'Report incident' }}{% endblock %}
+{% block page_title %}{{ 'Edit incident #' ~ incident.id if incident else 'Report a new incident' }}{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="post" class="form">
+    {{ csrf_field() }}
+    <div class="form-row">
+      <label>Caller name
+        <input type="text" name="caller_name" required maxlength="80" value="{{ incident.caller_name if incident else '' }}" placeholder="Who called it in?">
+      </label>
+      <label>Caller phone
+        <input type="tel" name="caller_phone" required maxlength="20" value="{{ incident.caller_phone if incident else '' }}" placeholder="03xx-xxxxxxx">
+      </label>
+    </div>
+    <label>Location
+      <input type="text" name="location" required maxlength="200" value="{{ incident.location if incident else '' }}" placeholder="Street address / landmark">
+    </label>
+    <div class="form-row">
+      <label>Incident type
+        <select name="incident_type" required>
+          {% for t in ['Fire','Rescue','Accident','Hazmat','Medical','Other'] %}
+          <option value="{{ t }}" {% if incident and incident.incident_type == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Severity
+        <select name="severity" required>
+          {% for s in ['Low','Medium','High','Critical'] %}
+          <option value="{{ s }}" {% if incident and incident.severity == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Responding station
+        <select name="station_id">
+          <option value="">— Unassigned —</option>
+          {% for st in stations %}
+          <option value="{{ st.id }}" {% if incident and incident.station_id == st.id %}selected{% endif %}>{{ st.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Assigned truck
+        <select name="truck_id">
+          <option value="">— Unassigned —</option>
+          {% for t in trucks %}
+          <option value="{{ t.id }}" {% if incident and incident.truck_id == t.id %}selected{% endif %}>{{ t.call_sign }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <label>Description
+      <textarea name="description" rows="4" maxlength="1000" placeholder="What happened? Any injuries, hazards, access notes…">{{ incident.description if incident else '' }}</textarea>
+    </label>
+    <button type="submit" class="btn">{{ 'Save changes' if incident else 'Report incident' }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('incident_detail', incident_id=incident.id) if incident else url_for('incidents') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

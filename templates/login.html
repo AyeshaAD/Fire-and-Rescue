@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block public_content %}
+<div class="login-page">
+  <div class="login-card">
+    <div class="brand-mark">🔥</div>
+    <h1 style="font-size:1.4rem">Fire Station Management</h1>
+    <p class="muted">{{ department_name }} · Staff sign-in</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    <form method="post" action="{{ url_for('login') }}" class="form" style="max-width:none">
+      {{ csrf_field() }}
+      <label>Email
+        <input type="email" name="email" required autofocus placeholder="you@firestation.local">
+      </label>
+      <label>Password
+        <input type="password" name="password" required placeholder="••••••••">
+      </label>
+      <button type="submit" class="btn" style="width:100%;justify-content:center">Log in</button>
+    </form>
+    <p style="margin-top:16px"><a href="{{ url_for('index') }}">← Back to home</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit station' if station else 'Add station' }}{% endblock %}
+{% block page_title %}{{ 'Edit station' if station else 'Add a fire station' }}{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="post" class="form">
+    {{ csrf_field() }}
+    <label>Station name
+      <input type="text" name="name" required maxlength="100" value="{{ station.name if station else '' }}" placeholder="e.g. Central Fire Station">
+    </label>
+    <label>Address
+      <input type="text" name="address" required maxlength="200" value="{{ station.address if station else '' }}" placeholder="Street address">
+    </label>
+    <label>Coverage area
+      <input type="text" name="area" required maxlength="200" value="{{ station.area if station else '' }}" placeholder="Neighbourhoods / roads covered">
+    </label>
+    <div class="form-row">
+      <label>Phone
+        <input type="tel" name="phone" maxlength="20" value="{{ station.phone if station else '' }}" placeholder="042-xxxxxxx">
+      </label>
+      <label>Station Chief
+        <select name="chief_id">
+          <option value="">— None —</option>
+          {% for c in chiefs %}
+          <option value="{{ c.id }}" {% if station and station.chief_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <button type="submit" class="btn">{{ 'Save changes' if station else 'Add station' }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('stations') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

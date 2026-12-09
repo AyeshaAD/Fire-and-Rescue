@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit drill' if drill else 'Schedule drill' }}{% endblock %}
+{% block page_title %}{{ 'Edit drill' if drill else 'Schedule a drill' }}{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="post" class="form">
+    {{ csrf_field() }}
+    <div class="form-row">
+      <label>Drill type
+        <select name="drill_type" required>
+          {% for t in ['Fire Drill','Rescue Drill','Hazmat Drill','First Aid','Ladder Training','Pump Training','Evacuation Drill','Other'] %}
+          <option value="{{ t }}" {% if drill and drill.drill_type == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Date
+        <input type="date" name="drill_date" required value="{{ drill.drill_date if drill else '' }}">
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Station
+        <select name="station_id" required>
+          {% for st in stations %}
+          <option value="{{ st.id }}" {% if drill and drill.station_id == st.id %}selected{% endif %}>{{ st.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Participants
+        <input type="number" name="participants" min="0" max="500" required value="{{ drill.participants if drill else 0 }}">
+      </label>
+    </div>
+    <label>Outcome <span class="hint">(leave blank for a future drill)</span>
+      <select name="outcome">
+        <option value="">— Not recorded yet —</option>
+        {% for o in ['Pass','Needs Improvement','Fail'] %}
+        <option value="{{ o }}" {% if drill and drill.outcome == o %}selected{% endif %}>{{ o }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Notes
+      <textarea name="notes" rows="3" maxlength="500">{{ drill.notes if drill else '' }}</textarea>
+    </label>
+    <button type="submit" class="btn">{{ 'Save changes' if drill else 'Schedule drill' }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('drills') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

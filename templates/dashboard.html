@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% from "macros.html" import status_badge, sev_badge with context %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard — {{ role_labels[user.role] }}{% endblock %}
+{% block content %}
+<p class="muted">Welcome back, <strong>{{ user.name }}</strong>. {{ now.strftime('%A, %d %B %Y') }} · Emergency {{ emergency_number }}</p>
+
+{% if stats.awaiting_dispatch and user.role in ('dispatcher', 'station_chief', 'admin', 'super_admin') %}
+<div class="top-alert">⚠️ {{ stats.awaiting_dispatch }} incident{{ 's' if stats.awaiting_dispatch != 1 }} waiting to be dispatched. <a href="{{ url_for('incidents', status='reported') }}">View them →</a></div>
+{% endif %}
+{% if service_due and user.role in ('station_chief', 'admin', 'super_admin', 'inspector') %}
+<div class="top-alert">🔧 {{ service_due|length }} truck{{ 's' if service_due|length != 1 }} due for service within 30 days. <a href="{{ url_for('trucks') }}">Check the fleet →</a></div>
+{% endif %}
+
+<div class="grid grid-4" style="margin-bottom:20px">
+  <div class="stat"><div class="label">Active incidents</div><div class="value red">{{ stats.active_incidents }}</div><div class="sub">{{ stats.total_incidents }} total on record</div></div>
+  <div class="stat"><div class="label">Avg. response</div><div class="value">{% if avg_response %}{{ avg_response }} <span style="font-size:1rem">min</span>{% else %}—{% endif %}</div><div class="sub">dispatch avg {{ avg_dispatch or '—' }} min</div></div>
+  <div class="stat"><div class="label">Trucks ready</div><div class="value">{{ stats.trucks_ready }} / {{ stats.trucks_total }}</div><div class="sub">apparatus available now</div></div>
+  <div class="stat"><div class="label">Faults open</div><div class="value amber">{{ stats.hydrants_faulty + stats.equipment_faulty }}</div><div class="sub">{{ stats.hydrants_faulty }} hydrants · {{ stats.equipment_faulty }} equipment items</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><h2>🚨 Active incidents</h2><a href="{{ url_for('incidents') }}">All incidents →</a></div>
+    {% if active %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Type</th><th>Location</th><th>Severity</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for inc in active %}
+        <tr>
+          <td><a href="{{ url_for('incident_detail', incident_id=inc.id) }}">{{ inc.incident_type }}</a><div class="sub">#{{ inc.id }} · {{ inc.reported_at }}</div></td>
+          <td>{{ inc.location }}</td>
+          <td>{{ sev_badge(inc.severity) }}</td>
+          <td>{{ status_badge(inc.status) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <p class="empty"><span class="big">✅</span>No active incidents. All clear.</p>
+    {% endif %}
+    {% if user.role in ('dispatcher', 'station_chief', 'admin', 'super_admin') %}
+    <p style="margin-top:12px"><a class="btn" href="{{ url_for('incident_new') }}">+ Report new incident</a></p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Incidents by type</h2><a href="{{ url_for('analytics') }}">Full analytics →</a></div>
+    {{ chart }}
+  </div>
+</div>
+
+{# ---- role-specific panels ---- #}
+<div class="grid grid-2">
+  {% if user.role in ('station_chief', 'firefighter') %}
+  <div class="card">
+    <div class="card-head"><h2>👨‍🚒 My station crew</h2><a href="{{ url_for('personnel') }}">Full roster →</a></div>
+    {% if my_station_crew %}
+    <ul class="feed">
+      {% for p in my_station_crew %}
+      <li><strong>{{ p.name }}</strong> — {{ p.rank or 'Firefighter' }} · Shift {{ p.shift or '—' }} · {{ p.phone or 'no phone' }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No crew assigned to your station yet.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if user.role in ('inspector', 'station_chief', 'admin', 'super_admin') %}
+  <div class="card">
+    <div class="card-head"><h2>💧 Hydrants needing attention</h2><a href="{{ url_for('hydrants', due='1') }}">All hydrants →</a></div>
+    {% if hydrant_issues %}
+    <ul class="feed">
+      {% for h in hydrant_issues %}
+      <li><strong>{{ h.code }}</strong> — {{ h.location }}<br><span class="badge {{ h.status|lower|replace(' ', '-') }}">{{ h.status }}</span> <span class="muted small">next inspection {{ h.next_inspection or '—' }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty"><span class="big">✅</span>Every hydrant is operational.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if user.role in ('dispatcher', 'admin', 'super_admin') %}
+  <div class="card">
+    <div class="card-head"><h2>🕒 Recent activity</h2><a href="{{ url_for('audit_log') }}">Audit log →</a></div>
+    <ul class="feed">
+      {% for e in feed %}
+      <li><strong>{{ e.user_name or 'System' }}</strong> — {{ e.details or e.action }}<br><span class="when">{{ e.created_at }}</span></li>
+      {% else %}
+      <li>No activity yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-head"><h2>🎯 Upcoming drills</h2><a href="{{ url_for('drills', when='upcoming') }}">All drills →</a></div>
+    {% if upcoming_drills %}
+    <ul class="feed">
+      {% for d in upcoming_drills %}
+      <li><strong>{{ d.drill_type }}</strong> — {{ d.drill_date }} · {{ d.station_name }}<br><span class="muted small">{{ d.participants }} participants</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No drills scheduled.</p>
+    {% endif %}
+  </div>
+
+  {% if user.role in ('station_chief', 'admin', 'super_admin', 'inspector') %}
+  <div class="card">
+    <div class="card-head"><h2>🔧 Service due (30 days)</h2><a href="{{ url_for('trucks') }}">Fleet →</a></div>
+    {% if service_due %}
+    <ul class="feed">
+      {% for t in service_due %}
+      <li><strong>{{ t.call_sign }}</strong> ({{ t.vehicle_type }}) — {{ t.station_name }}<br><span class="muted small">due {{ t.next_service_due }} · {{ t.mileage_km }} km</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No trucks due for service in the next 30 days.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if user.role == 'firefighter' %}
+  <div class="card">
+    <div class="card-head"><h2>📋 My details</h2><a href="{{ url_for('profile') }}">Edit profile →</a></div>
+    <dl class="kv">
+      <dt>Rank</dt><dd>{{ user.rank or '—' }}</dd>
+      <dt>Shift</dt><dd>{{ user.shift or '—' }}</dd>
+      <dt>Status</dt><dd><span class="badge {{ user.status }}">{{ user.status|replace('_',' ')|title }}</span></dd>
+      <dt>Phone</dt><dd>{{ user.phone or '—' }}</dd>
+    </dl>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

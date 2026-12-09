@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ station.name }}{% endblock %}
+{% block page_title %}{{ station.name }}{% endblock %}
+{% block content %}
+<div class="card">
+  <dl class="kv">
+    <dt>Address</dt><dd>{{ station.address }}, {{ station.city }}</dd>
+    <dt>Coverage area</dt><dd>{{ station.area }}</dd>
+    <dt>Phone</dt><dd>{{ station.phone or '—' }}</dd>
+    <dt>Station Chief</dt><dd>{{ station.chief_name or '—' }}</dd>
+  </dl>
+  {% if user.role in ('admin','super_admin') %}
+  <div class="row-actions" style="margin-top:14px">
+    <a class="btn btn-secondary" href="{{ url_for('station_edit', station_id=station.id) }}">Edit station</a>
+    <form method="post" action="{{ url_for('station_delete', station_id=station.id) }}" class="inline-form" data-confirm="Delete {{ station.name }}? Its trucks, equipment and drills will be deleted too.">
+      {{ csrf_field() }}
+      <button type="submit" class="btn btn-danger">Delete station</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><h2>🚒 Trucks</h2><a href="{{ url_for('trucks', station=station.id) }}">Fleet →</a></div>
+    {% if trucks %}
+    <ul class="feed">
+      {% for t in trucks %}
+      <li><a href="{{ url_for('truck_detail', truck_id=t.id) }}"><strong>{{ t.call_sign }}</strong></a> — {{ t.vehicle_type }} · <span class="badge {{ t.status }}">{{ t.status|replace('_',' ')|title }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">No trucks at this station.</p>{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>👨‍🚒 Crew</h2><a href="{{ url_for('personnel', station=station.id) }}">Roster →</a></div>
+    {% if crew %}
+    <ul class="feed">
+      {% for p in crew %}
+      <li><strong>{{ p.name }}</strong> — {{ role_labels[p.role] }}{% if p.rank %} · {{ p.rank }}{% endif %} · Shift {{ p.shift or '—' }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">No crew assigned.</p>{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>🚨 Recent incidents</h2><a href="{{ url_for('incidents', station=station.id) }}">All →</a></div>
+    {% if incidents %}
+    <ul class="feed">
+      {% for inc in incidents %}
+      <li><a href="{{ url_for('incident_detail', incident_id=inc.id) }}">{{ inc.incident_type }}</a> — {{ inc.location }}<br><span class="badge {{ inc.status }}">{{ inc.status|replace('_',' ')|title }}</span> <span class="when">{{ inc.reported_at }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">No incidents at this station yet.</p>{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>🧰 Equipment &amp; hydrants</h2></div>
+    <p><strong>Equipment items:</strong> {{ equipment|length }}</p>
+    <p><strong>Hydrants:</strong> {{ hydrants|length }}</p>
+    {% if equipment %}
+    <ul class="feed">
+      {% for e in equipment[:5] %}
+      <li>{{ e.name }} — {{ e.quantity }} × · {{ e.condition }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</div>
+<p><a href="{{ url_for('stations') }}">← Back to stations</a></p>
+{% endblock %}

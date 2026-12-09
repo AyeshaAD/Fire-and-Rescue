@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit equipment' if item else 'Add equipment' }}{% endblock %}
+{% block page_title %}{{ 'Edit equipment' if item else 'Add equipment' }}{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="post" class="form">
+    {{ csrf_field() }}
+    <label>Item name
+      <input type="text" name="name" required maxlength="120" value="{{ item.name if item else '' }}" placeholder="e.g. Attack Hose 45mm (30m)">
+    </label>
+    <div class="form-row">
+      <label>Category
+        <select name="category" required>
+          {% for c in ['Hose','Breathing Apparatus','Ladder','Rescue Tool','Protective Gear','Medical','Communications','Other'] %}
+          <option value="{{ c }}" {% if item and item.category == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Quantity
+        <input type="number" name="quantity" min="0" required value="{{ item.quantity if item else 1 }}">
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Condition
+        <select name="condition" required>
+          {% for c in ['New','Good','Fair','Needs Repair','Out of Service'] %}
+          <option value="{{ c }}" {% if item and item.condition == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Station
+        <select name="station_id" required>
+          {% for st in stations %}
+          <option value="{{ st.id }}" {% if item and item.station_id == st.id %}selected{% endif %}>{{ st.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <label>Location note
+      <input type="text" name="location_note" maxlength="200" value="{{ item.location_note if item else '' }}" placeholder="Where is it stored?">
+    </label>
+    <button type="submit" class="btn">{{ 'Save changes' if item else 'Add item' }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('equipment') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

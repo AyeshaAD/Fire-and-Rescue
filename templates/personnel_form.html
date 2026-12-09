@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit person' if person else 'Add person' }}{% endblock %}
+{% block page_title %}{{ 'Edit ' ~ person.name if person else 'Add a person to the roster' }}{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="post" class="form">
+    {{ csrf_field() }}
+    <div class="form-row">
+      <label>Full name
+        <input type="text" name="name" required maxlength="80" value="{{ person.name if person else '' }}">
+      </label>
+      <label>Email
+        <input type="email" name="email" {% if person %}disabled{% else %}required{% endif %} maxlength="120" value="{{ person.email if person else '' }}" placeholder="name@firestation.local">
+        {% if person %}<span class="hint">Email cannot be changed.</span>{% endif %}
+      </label>
+    </div>
+    {% if not person %}
+    <label>Password <span class="hint">(8+ characters)</span>
+      <input type="password" name="password" required minlength="8" placeholder="Temporary password">
+    </label>
+    {% endif %}
+    <div class="form-row">
+      <label>Role
+        <select name="role" required>
+          {% for r, label in role_labels.items() %}
+          <option value="{{ r }}" {% if person and person.role == r %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Rank
+        <select name="rank">
+          <option value="">— None —</option>
+          {% for r in ['Chief','Captain','Lieutenant','Engineer','Firefighter','Probationary Firefighter','Inspector'] %}
+          <option value="{{ r }}" {% if person and person.rank == r %}selected{% endif %}>{{ r }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Shift
+        <select name="shift">
+          <option value="">— None —</option>
+          {% for s in ['A','B','C','Day'] %}
+          <option value="{{ s }}" {% if person and person.shift == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Station
+        <select name="station_id">
+          <option value="">— Unassigned —</option>
+          {% for st in stations %}
+          <option value="{{ st.id }}" {% if person and person.station_id == st.id %}selected{% endif %}>{{ st.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Phone
+        <input type="tel" name="phone" maxlength="20" value="{{ person.phone if person else '' }}">
+      </label>
+      {% if person %}
+      <label>Status
+        <select name="status">
+          {% for s in ['active','on_leave','inactive'] %}
+          <option value="{{ s }}" {% if person.status == s %}selected{% endif %}>{{ s|replace('_',' ')|title }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% endif %}
+    </div>
+    {% if person %}
+    <label>New password <span class="hint">(leave blank to keep the current one)</span>
+      <input type="password" name="new_password" minlength="8" placeholder="New password">
+    </label>
+    {% endif %}
+    <button type="submit" class="btn">{{ 'Save changes' if person else 'Add person' }}</button>
+    <a class="btn btn-secondary" href="{{ url_for('personnel') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

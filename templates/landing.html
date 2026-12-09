@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block public_content %}
+<div style="max-width:1080px;margin:0 auto;padding:28px 20px">
+  <div class="landing-hero">
+    <h1>🔥 {{ department_name }}</h1>
+    <p>One system for the whole fire service — emergency incidents, dispatch,
+    stations, trucks, crew, equipment, hydrants and training. Every call
+    tracked from the first ring to the final report.</p>
+    <a class="btn" href="{{ url_for('login') }}">Log in to the system →</a>
+  </div>
+
+  <div class="emergency-strip">🚨 Emergency? Call <strong style="font-size:1.15rem">{{ emergency_number }}</strong> — this system is for fire service staff, not for reporting emergencies.</div>
+
+  <div class="grid grid-4" style="margin-bottom:20px">
+    <div class="stat"><div class="label">Incidents on record</div><div class="value red">{{ stats.incidents }}</div><div class="sub">{{ stats.active }} currently active</div></div>
+    <div class="stat"><div class="label">Avg. response time</div><div class="value">{% if avg_response %}{{ avg_response }} <span style="font-size:1rem">min</span>{% else %}—{% endif %}</div><div class="sub">call received → on scene</div></div>
+    <div class="stat"><div class="label">Stations</div><div class="value">{{ stats.stations }}</div><div class="sub">{{ stats.trucks_ready }} trucks ready</div></div>
+    <div class="stat"><div class="label">Hydrants operational</div><div class="value amber">{{ stats.hydrants_ok }} / {{ stats.hydrants_total }}</div><div class="sub">{{ stats.crew }} active firefighters</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Latest incidents</h2><a href="{{ url_for('login') }}">Log in to see all →</a></div>
+    {% if latest %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Reported</th><th>Type</th><th>Severity</th><th>Location</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for inc in latest %}
+        <tr>
+          <td>{{ inc.reported_at }}</td>
+          <td>{{ inc.incident_type }}</td>
+          <td><span class="badge {{ inc.severity|lower }}">{{ inc.severity }}</span></td>
+          <td>{{ inc.location }}</td>
+          <td><span class="badge {{ inc.status }}">{{ inc.status|replace('_',' ')|title }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <p class="empty">No incidents recorded yet.</p>
+    {% endif %}
+  </div>
+
+  <p class="muted small" style="text-align:center">Fire Station Management System · Flask + SQLite · Built for Ayesha Fatima (SAP 70187440), University of Lahore</p>
+</div>
+{% endblock %}
