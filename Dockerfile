@@ -22,8 +22,9 @@ COPY app.py schema.sql seed.py README.md ./
 COPY templates/ ./templates/
 COPY static/ ./static/
 
-# NOTE: the SQLite database (fire_station.db) is NOT baked into this image
-# and is NOT committed to git. The app only auto-creates tables when run as
+# NOTE: the SQLite database (fire_station.db) is NOT baked into this image.
+# The live database file is committed to the repository as a record, but the
+# container starts empty. The app only auto-creates tables when run as
 # `python3 app.py` (init_db() is called in the __main__ block); under
 # gunicorn it does not. After starting the container, create/seed the DB
 # with the documented manual step (see README "Run with Docker"):

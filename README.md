@@ -170,7 +170,8 @@ docker run -d --name fire-station -p 5006:5006 fire-station:latest
 ```
 
 **Seed the database (required, manual step):** the image does not contain
-`fire_station.db` (it is git-ignored and never committed) and the app only
+`fire_station.db` (the live database file is committed to the repository as a
+record, but the container starts empty) and the app only
 auto-creates its tables when run as `python3 app.py` — under gunicorn
 `init_db()` is never called. So after the container starts, create and seed
 the database inside it:
